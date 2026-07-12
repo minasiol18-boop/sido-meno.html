@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>مفاجأة سيدو</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky:#dff1ff;
+    --sky-deep:#8ecfff;
+    --lav:#ece3ff;
+    --lav-deep:#b7a1ff;
+    --sun:#ffd15c;
+    --sun-soft:#ffe6a3;
+    --white:#ffffff;
+    --ink:#3c3560;
+    --ink-soft:#6a628f;
+    --pink:#ffc2d1;
+    --line:rgba(60,53,96,0.12);
+    --shadow: 0 18px 40px rgba(90,80,160,0.18);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; height:100%;
+    font-family:'Fredoka', sans-serif;
+    color:var(--ink);
+    background:linear-gradient(160deg, var(--sky) 0%, var(--lav) 55%, var(--sky) 100%);
+    overflow-x:hidden;
+    -webkit-tap-highlight-color:transparent;
+  }
+  h1,h2,h3,.display{ font-family:'Baloo 2', sans-serif; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+  }
+
+  /* ---------- background decor ---------- */
+  #bg-decor{ position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+  .cloud{
+    position:absolute; background:var(--white); opacity:0.85; border-radius:60px;
+    filter: blur(0.2px);
+  }
+  .cloud::before, .cloud::after{
+    content:""; position:absolute; background:var(--white); border-radius:50%;
+  }
+  .star-deco{
+    position:absolute; width:14px; height:14px; pointer-events:auto; cursor:pointer;
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    background:var(--sun);
+    animation: twinkle 2.4s ease-in-out infinite;
+  }
+  .circle-deco{
+    position:absolute; border-radius:50%; pointer-events:auto; cursor:pointer;
+  }
+  @keyframes twinkle{ 0%,100%{ opacity:0.35; transform:scale(0.85);} 50%{ opacity:1; transform:scale(1.05);} }
+  @keyframes driftX{ from{ transform:translateX(0);} to{ transform:translateX(60px);} }
+  @keyframes bob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-14px);} }
+
+  .decor-hint{
+    position:fixed; z-index:40; background:var(--white); border:2px solid var(--lav-deep);
+    color:var(--ink); padding:8px 16px; border-radius:16px; font-size:14px; font-weight:500;
+    box-shadow:var(--shadow); opacity:0; transform:translateY(6px); transition:all .25s ease;
+    pointer-events:none; max-width:220px; text-align:center;
+  }
+  .decor-hint.show{ opacity:1; transform:translateY(0); }
+
+  /* ---------- layout ---------- */
+  #app{ position:relative; z-index:1; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px 16px; }
+  .screen{
+    width:100%; max-width:640px; display:none; opacity:0; transform:translateY(14px) scale(0.98);
+    transition: opacity .5s ease, transform .5s ease;
+  }
+  .screen.active{ display:block; opacity:1; transform:translateY(0) scale(1); }
+
+  .card{
+    background:rgba(255,255,255,0.72); backdrop-filter: blur(6px);
+    border-radius:32px; padding:36px 28px; box-shadow:var(--shadow);
+    border: 2px solid rgba(255,255,255,0.6);
+    text-align:center;
+  }
+
+  .eyebrow{ color:var(--ink-soft); font-size:15px; font-weight:500; letter-spacing:.3px; }
+  .title-xl{ font-size:clamp(26px,6vw,38px); font-weight:800; margin:8px 0 6px; line-height:1.25; }
+  .subtitle{ font-size:16px; color:var(--ink-soft); margin-bottom:6px; }
+
+  .btn{
+    font-family:'Fredoka', sans-serif; font-weight:600; font-size:16px;
+    border:none; cursor:pointer; border-radius:20px; padding:14px 30px;
+    background: linear-gradient(135deg, var(--lav-deep), var(--sky-deep));
+    color:#fff; box-shadow:0 10px 22px rgba(140,120,255,0.35);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .btn:hover{ transform:translateY(-2px); box-shadow:0 14px 26px rgba(140,120,255,0.42); }
+  .btn:active{ transform:translateY(1px) scale(0.98); }
+  .btn.ghost{ background:#fff; color:var(--ink); border:2px solid var(--line); box-shadow:none; }
+  .btn.warn{ background:linear-gradient(135deg,#ff9aa8,#ffc266); }
+  .btn:disabled{ opacity:0.45; cursor:not-allowed; transform:none; }
+
+  .btn-row{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:22px; position:relative; }
+
+  /* progress bar */
+  .progress-wrap{ background:#eee6ff; border-radius:20px; height:16px; overflow:hidden; margin:18px 0 6px; border:1px solid var(--line); }
+  .progress-fill{ height:100%; border-radius:20px; background:linear-gradient(90deg, var(--sky-deep), var(--lav-deep)); width:0%; transition: width .5s ease; }
+  .progress-pct{ font-size:13px; color:var(--ink-soft); }
+
+  .check-label{ font-size:19px; font-weight:600; min-height:28px; margin-top:14px; }
+  .flavor-line{ font-size:14px; color:var(--ink-soft); min-height:20px; margin-top:4px; font-style:normal; }
+
+  /* splash */
+  .logo-badge{
+    width:74px; height:74px; margin:0 auto 14px; border-radius:24px;
+    background: linear-gradient(135deg, var(--sun-soft), var(--sun));
+    display:flex; align-items:center; justify-content:center; font-size:30px; font-weight:800;
+    color:#7a5b12; box-shadow:0 10px 24px rgba(255,190,80,0.45); cursor:pointer;
+    font-family:'Baloo 2', sans-serif;
+    user-select:none;
+  }
+  .loading-bar-outer{ background:#eee6ff; height:14px; border-radius:20px; overflow:hidden; margin-top:22px; border:1px solid var(--line); }
+  .loading-bar-inner{ height:100%; width:0%; background:linear-gradient(90deg,var(--sky-deep),var(--lav-deep)); border-radius:20px; transition:width .2s linear; }
+
+  /* don't-press button chaos zone */
+  .chaos-zone{ position:relative; height:0; }
+  #dont-press{
+    position:relative;
+  }
+
+  /* modal */
+  #modal-overlay{
+    position:fixed; inset:0; background:rgba(60,53,96,0.35); z-index:50;
+    display:none; align-items:center; justify-content:center; padding:20px;
+  }
+  #modal-overlay.show{ display:flex; }
+  #modal-box{
+    background:#fff; border-radius:26px; padding:30px 26px; max-width:400px; width:100%;
+    text-align:center; box-shadow:var(--shadow); transform:scale(0.9); opacity:0;
+    animation: popIn .28s ease forwards;
+  }
+  @keyframes popIn{ to{ transform:scale(1); opacity:1; } }
+  #modal-title{ font-family:'Baloo 2',sans-serif; font-weight:700; font-size:20px; margin-bottom:8px; }
+  #modal-body{ font-size:15px; color:var(--ink-soft); margin-bottom:18px; line-height:1.6; }
+
+  /* comment bubble */
+  #comment-bubble{
+    position:fixed; bottom:22px; left:22px; max-width:260px; background:#fff;
+    border:2px solid var(--lav-deep); border-radius:20px 20px 20px 4px; padding:12px 16px;
+    font-size:14px; font-weight:500; box-shadow:var(--shadow); z-index:45;
+    opacity:0; transform:translateY(10px); transition: all .35s ease; pointer-events:none;
+  }
+  #comment-bubble.show{ opacity:1; transform:translateY(0); }
+
+  /* tests grid */
+  .tests-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; text-align:right; margin-top:20px; }
+  @media (max-width:480px){ .tests-grid{ grid-template-columns:1fr; } }
+  .test-card{
+    background:#fff; border-radius:20px; padding:16px; border:2px solid var(--line);
+    text-align:center; display:flex; flex-direction:column; gap:8px; align-items:center;
+  }
+  .test-name{ font-weight:600; font-size:15px; }
+  .test-result{ font-size:14px; color:var(--lav-deep); font-weight:600; min-height:20px; }
+  .test-btn{
+    font-family:'Fredoka',sans-serif; font-size:13px; padding:8px 16px; border-radius:14px;
+    border:none; background:var(--sky); color:var(--ink); cursor:pointer; font-weight:600;
+    transition: all .18s ease;
+  }
+  .test-btn:hover{ background:var(--sky-deep); }
+  .test-btn:disabled{ opacity:0.5; cursor:default; }
+  .spinner{
+    width:16px; height:16px; border-radius:50%; border:3px solid var(--line);
+    border-top-color:var(--lav-deep); animation:spin .7s linear infinite; display:none;
+  }
+  .spinner.show{ display:inline-block; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* certificate */
+  .cert-card{
+    position:relative; border:3px dashed var(--lav-deep); border-radius:28px; padding:34px 24px;
+    background: repeating-linear-gradient(135deg, #fff, #fff 18px, #fbf7ff 18px, #fbf7ff 36px);
+  }
+  .cert-eyebrow{ letter-spacing:2px; font-size:13px; color:var(--ink-soft); text-transform:uppercase; }
+  .cert-title{ font-size:clamp(22px,5vw,30px); font-weight:800; margin:10px 0; transition: all .4s ease; }
+  .cert-name{ font-size:clamp(30px,7vw,42px); font-weight:800; font-family:'Baloo 2',sans-serif; color:var(--lav-deep); margin:6px 0 14px; }
+  .cert-body{ font-size:15px; line-height:1.9; color:var(--ink); max-width:440px; margin:0 auto; transition:opacity .35s ease; }
+  .cert-list{ list-style:none; padding:0; margin:0; text-align:right; display:inline-block; }
+  .cert-list li{ margin:6px 0; }
+  .cert-list li::before{ content:"— "; color:var(--lav-deep); font-weight:700; }
+  .stamp{
+    width:120px; height:120px; border-radius:50%; border:4px solid #e2734f; color:#e2734f;
+    display:flex; align-items:center; justify-content:center; text-align:center; font-weight:800;
+    font-size:13px; margin:22px auto 4px; transform:rotate(-14deg); opacity:0.9;
+    font-family:'Baloo 2',sans-serif; line-height:1.3; transition: all .6s ease;
+  }
+  .stamp.gold{ border-color:#c99a2b; color:#a97e1d; transform:rotate(-8deg); }
+
+  /* finale */
+  #fx-canvas{ position:fixed; inset:0; z-index:30; pointer-events:none; }
+  .balloon{
+    position:fixed; bottom:-140px; width:56px; height:70px; border-radius:50% 50% 46% 46%;
+    z-index:31; pointer-events:none;
+  }
+  .balloon::after{
+    content:""; position:absolute; bottom:-46px; right:50%; width:2px; height:46px; background:rgba(60,53,96,0.35);
+  }
+  .finale-text{
+    font-size:clamp(22px,5.4vw,34px); font-weight:800; text-align:center; margin:10px 0;
+    opacity:0; transform:translateY(10px); transition: all .6s ease;
+  }
+  .finale-text.show{ opacity:1; transform:translateY(0); }
+  .finale-sub{ text-align:center; color:var(--ink-soft); font-size:15px; margin-top:8px; opacity:0; transition:opacity .6s ease .3s; }
+  .finale-sub.show{ opacity:1; }
+
+  .hidden-note{
+    position:fixed; z-index:60; background:var(--sun-soft); border:2px solid var(--sun);
+    color:#6b4e0d; padding:16px 22px; border-radius:20px; font-weight:600; font-size:15px;
+    top:50%; left:50%; transform:translate(-50%,-50%) scale(0.8); opacity:0;
+    transition:all .3s ease; box-shadow:var(--shadow); max-width:320px; text-align:center;
+  }
+  .hidden-note.show{ opacity:1; transform:translate(-50%,-50%) scale(1); }
+
+  @keyframes shakeScreen{
+    0%,100%{ transform:translateX(0); }
+    20%{ transform:translateX(-8px); }
+    40%{ transform:translateX(7px); }
+    60%{ transform:translateX(-5px); }
+    80%{ transform:translateX(4px); }
+  }
+  .shaking{ animation:shakeScreen .4s ease; }
+
+  #black-flash{
+    position:fixed; inset:0; background:#12101c; z-index:80; opacity:0; pointer-events:none;
+    transition:opacity .15s ease;
+  }
+  #black-flash.on{ opacity:1; }
+</style>
+</head>
+<body>
+
+<div id="bg-decor"></div>
+<div id="black-flash"></div>
+
+<div id="app">
+
+  <!-- SPLASH -->
+  <section class="screen active" id="screen-splash">
+    <div class="card">
+      <div class="logo-badge" id="logo-badge" title="اضغطني">ب</div>
+      <div class="eyebrow" id="splash-eyebrow">بوابة نتائج البكالوريا</div>
+      <h1 class="title-xl" id="splash-line">مرحبًا سيدو.</h1>
+      <div class="subtitle" id="splash-sub">&nbsp;</div>
+      <div class="loading-bar-outer"><div class="loading-bar-inner" id="splash-bar"></div></div>
+    </div>
+  </section>
+
+  <!-- CHECKS -->
+  <section class="screen" id="screen-checks">
+    <div class="card">
+      <div class="eyebrow">جارٍ معالجة ملف سيدو</div>
+      <h2 class="title-xl">لحظات وتنتهي كل هذه المعاناة</h2>
+      <div class="progress-wrap"><div class="progress-fill" id="checks-progress"></div></div>
+      <div class="progress-pct" id="checks-pct">0%</div>
+      <div class="check-label" id="check-label">جاري فحص سيدو...</div>
+      <div class="flavor-line" id="flavor-line">لحظة...</div>
+
+      <div class="btn-row" id="checks-btn-row">
+        <button class="btn" id="continue-btn">متابعة</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTS -->
+  <section class="screen" id="screen-tests">
+    <div class="card">
+      <div class="eyebrow">قسم الفحوصات الإضافية (غير رسمية إطلاقًا)</div>
+      <h2 class="title-xl">فحوصات سيدو الشاملة</h2>
+      <div class="subtitle">اضغط ابدأ لكل فحص، النتائج علمية بنسبة صفر بالمئة.</div>
+      <div class="tests-grid" id="tests-grid"></div>
+      <div class="btn-row">
+        <button class="btn" id="tests-continue" disabled>المتابعة إلى النتيجة</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CERTIFICATE -->
+  <section class="screen" id="screen-certificate">
+    <div class="cert-card">
+      <div class="cert-eyebrow" id="cert-eyebrow">وثيقة رسمية جدًا</div>
+      <h2 class="cert-title" id="cert-title">شهادة رسمية جدًا</h2>
+      <div class="cert-name">سيدو</div>
+      <div class="cert-body" id="cert-body">
+        <p>تُمنح هذه الشهادة لأنه:</p>
+        <ul class="cert-list">
+          <li>ضغط جميع الأزرار.</li>
+          <li>وقع في جميع المقالب.</li>
+          <li>لم يفقد الأمل رغم كمية الكذب الموجودة في هذا الموقع.</li>
+          <li>اجتاز اختبار الفضول بدرجة كاملة.</li>
+          <li>نجح في تحمل المقالب حتى النهاية.</li>
+        </ul>
+      </div>
+      <div class="stamp" id="cert-stamp">صالحة<br>للضحك<br>فقط</div>
+    </div>
+  </section>
+
+  <!-- FINALE -->
+  <section class="screen" id="screen-finale">
+    <div>
+      <div class="finale-text" id="finale-1">كل المقالب كانت مزحة.</div>
+      <div class="finale-text" id="finale-2">لكن نجاحك حقيقي.</div>
+      <div class="finale-text" id="finale-3" style="font-size:clamp(24px,6.4vw,40px); color:var(--lav-deep);">مبروك يا سيدو على نجاحك في البكالوريا.</div>
+      <div class="finale-sub" id="finale-sub">من كل أصحابك اللي يفتخرون فيك.</div>
+    </div>
+  </section>
+
+</div>
+
+<div id="comment-bubble"></div>
+<div class="hidden-note" id="hidden-note"></div>
+
+<div id="modal-overlay">
+  <div id="modal-box">
+    <div id="modal-title">عنوان</div>
+    <div id="modal-body">نص</div>
+    <div class="btn-row" id="modal-actions"></div>
+  </div>
+</div>
+
+<canvas id="fx-canvas"></canvas>
+
+<script>
+(function(){
+"use strict";
+
+/* ================= utilities ================= */
+function rand(min,max){ return Math.random()*(max-min)+min; }
+function randInt(min,max){ return Math.floor(rand(min,max+1)); }
+function pick(arr){ return arr[randInt(0,arr.length-1)]; }
+function $(sel){ return document.querySelector(sel); }
+function $all(sel){ return Array.from(document.querySelectorAll(sel)); }
+
+/* ================= background decor ================= */
+const bgDecor = $('#bg-decor');
+const decorHint = document.createElement('div');
+decorHint.className='decor-hint';
+document.body.appendChild(decorHint);
+
+const hiddenDecorLines = [
+  "سر صغير: نجاحك كان متوقع من زمان.",
+  "بينك وبيني، الفريق كله فخور فيك.",
+  "هذي مو مصادفة، هذي نتيجة تعبك.",
+  "لقيت رسالة مخفية... مبروك مقدمًا.",
+  "أصحابك يقولون: تستاهل كل خير.",
+  "استمر بنفس القوة يا بطل.",
+  "هذا مجرد إعلان صغير: نحبك يا سيدو."
+];
+
+function showDecorHint(el, text){
+  const r = el.getBoundingClientRect();
+  decorHint.textContent = text;
+  decorHint.style.left = Math.min(window.innerWidth-240, Math.max(10, r.left)) + 'px';
+  decorHint.style.top = Math.max(10, r.top-46) + 'px';
+  decorHint.classList.add('show');
+  clearTimeout(showDecorHint._t);
+  showDecorHint._t = setTimeout(()=>decorHint.classList.remove('show'), 2200);
+}
+
+function makeCloud(top,left,scale,duration){
+  const c = document.createElement('div');
+  c.className='cloud';
+  const w = 90*scale, h=34*scale;
+  c.style.width=w+'px'; c.style.height=h+'px';
+  c.style.top=top; c.style.left=left;
+  c.style.setProperty('--w', w+'px');
+  const style = document.createElement('style');
+  bgDecor.appendChild(c);
+  c.style.animation = `driftX ${duration}s ease-in-out infinite alternate`;
+  // pseudo bumps via extra divs since ::before/::after positions fixed in CSS, add real child bumps instead
+  const b1=document.createElement('div');
+  b1.style.position='absolute'; b1.style.background='#fff'; b1.style.borderRadius='50%';
+  b1.style.width=(w*0.55)+'px'; b1.style.height=(w*0.55)+'px'; b1.style.top=(-h*0.55)+'px'; b1.style.left=(w*0.12)+'px';
+  const b2=document.createElement('div');
+  b2.style.position='absolute'; b2.style.background='#fff'; b2.style.borderRadius='50%';
+  b2.style.width=(w*0.4)+'px'; b2.style.height=(w*0.4)+'px'; b2.style.top=(-h*0.3)+'px'; b2.style.left=(w*0.5)+'px';
+  c.appendChild(b1); c.appendChild(b2);
+  return c;
+}
+
+function makeStar(top,left){
+  const s=document.createElement('div');
+  s.className='star-deco';
+  s.style.top=top; s.style.left=left;
+  s.style.animationDelay = rand(0,2)+'s';
+  s.addEventListener('click', ()=>{
+    showDecorHint(s, pick(hiddenDecorLines));
+    burstConfetti(s.getBoundingClientRect().left, s.getBoundingClientRect().top, 16);
+  });
+  return s;
+}
+
+function makeCircle(top,left,size,color,duration){
+  const c=document.createElement('div');
+  c.className='circle-deco';
+  c.style.top=top; c.style.left=left; c.style.width=size+'px'; c.style.height=size+'px';
+  c.style.background=color; c.style.opacity=0.55;
+  c.style.animation=`bob ${duration}s ease-in-out infinite`;
+  c.addEventListener('click', ()=>{
+    showDecorHint(c, pick(hiddenDecorLines));
+  });
+  return c;
+}
+
+(function buildDecor(){
+  makeCloud('8%','5%',1.1,9); makeCloud('16%','70%',0.8,11);
+  makeCloud('55%','-3%',0.9,10); makeCloud('72%','78%',1.2,8);
+  makeCloud('30%','40%',0.6,12);
+  const starPositions = [
+    ['12%','15%'],['22%','85%'],['40%','8%'],['48%','92%'],['65%','20%'],
+    ['78%','60%'],['85%','12%'],['5%','48%'],['92%','40%'],['58%','75%']
+  ];
+  starPositions.forEach(p=>bgDecor.appendChild(makeStar(p[0],p[1])));
+  const circleData = [
+    ['20%','25%',18,'var(--sun)',7],['66%','5%',26,'var(--pink)',9],
+    ['10%','60%',14,'var(--sky-deep)',6],['80%','88%',20,'var(--lav-deep)',8],
+    ['45%','92%',16,'var(--sun)',7]
+  ];
+  circleData.forEach(c=>bgDecor.appendChild(makeCircle(c[0],c[1],c[2],c[3],c[4])));
+})();
+
+/* ================= canvas confetti / fireworks ================= */
+const canvas = $('#fx-canvas');
+const ctx = canvas.getContext('2d');
+function resizeCanvas(){ canvas.width=window.innerWidth; canvas.height=window.innerHeight; }
+resizeCanvas(); window.addEventListener('resize', resizeCanvas);
+
+let particles = [];
+const confettiColors = ['#b7a1ff','#8ecfff','#ffd15c','#ffc2d1','#ffffff'];
+
+function burstConfetti(x,y,count){
+  count = count || 26;
+  for(let i=0;i<count;i++){
+    particles.push({
+      x:x, y:y,
+      vx: rand(-4,4), vy: rand(-7,-1),
+      g: rand(0.12,0.22),
+      size: rand(4,8),
+      color: pick(confettiColors),
+      rot: rand(0,Math.PI*2),
+      vr: rand(-0.2,0.2),
+      life: 0, maxLife: rand(70,130)
+    });
+  }
+}
+
+function fireworkBurst(x,y){
+  const color = pick(confettiColors);
+  const count = 40;
+  for(let i=0;i<count;i++){
+    const angle = (Math.PI*2)*(i/count);
+    const speed = rand(2,5.5);
+    particles.push({
+      x:x, y:y,
+      vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed,
+      g: 0.05, size: rand(3,5), color: color,
+      rot:0, vr:0, life:0, maxLife: rand(50,90), spark:true
+    });
+  }
+}
+
+function animateParticles(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p=>{
+    p.x += p.vx; p.y += p.vy; p.vy += p.g; p.life++;
+    p.rot += p.vr;
+    const alpha = Math.max(0, 1 - p.life/p.maxLife);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(p.x,p.y);
+    ctx.rotate(p.rot);
+    ctx.fillStyle = p.color;
+    if(p.spark){
+      ctx.beginPath(); ctx.arc(0,0,p.size*0.6,0,Math.PI*2); ctx.fill();
+    } else {
+      ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6);
+    }
+    ctx.restore();
+  });
+  particles = particles.filter(p=>p.life < p.maxLife && p.y < canvas.height+40);
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+/* ================= screen management ================= */
+const screens = {
+  splash: $('#screen-splash'),
+  checks: $('#screen-checks'),
+  tests: $('#screen-tests'),
+  certificate: $('#screen-certificate'),
+  finale: $('#screen-finale')
+};
+function showScreen(name){
+  Object.values(screens).forEach(s=>s.classList.remove('active'));
+  screens[name].classList.add('active');
+}
+
+/* ================= modal ================= */
+const modalOverlay = $('#modal-overlay');
+const modalTitle = $('#modal-title');
+const modalBody = $('#modal-body');
+const modalActions = $('#modal-actions');
+
+function openModal(title, body, buttons){
+  modalTitle.textContent = title;
+  modalBody.textContent = body;
+  modalActions.innerHTML = '';
+  buttons.forEach(b=>{
+    const btn = document.createElement('button');
+    btn.className = 'btn ' + (b.style||'');
+    btn.textContent = b.label;
+    btn.onclick = ()=>{ b.action && b.action(); };
+    modalActions.appendChild(btn);
+  });
+  modalOverlay.classList.add('show');
+}
+function closeModal(){ modalOverlay.classList.remove('show'); }
+
+/* ================= comment ticker ================= */
+const bubble = $('#comment-bubble');
+const commentPool = [
+  "اصبر شوي.",
+  "استعجلت.",
+  "واضح إن الفضول قاتلك.",
+  "دقيقة بس.",
+  "والله حسبتك بتسكر الموقع.",
+  "لا تضغط كل شيء.",
+  "أنت مستمتع بالمقالب صح؟",
+  "باقي شوي.",
+  "لا تستسلم.",
+  "قربنا... يمكن.",
+  "شكلك صدقت.",
+  "هذي آخر مرة نعيد الفحص... غالبًا."
+];
+let commentTimer = null;
+function startCommentTicker(){
+  stopCommentTicker();
+  function tick(){
+    bubble.textContent = pick(commentPool);
+    bubble.classList.add('show');
+    setTimeout(()=>bubble.classList.remove('show'), 3600);
+    commentTimer = setTimeout(tick, rand(7000,11000));
+  }
+  commentTimer = setTimeout(tick, rand(3000,5000));
+}
+function stopCommentTicker(){ clearTimeout(commentTimer); bubble.classList.remove('show'); }
+
+/* ================= idle detection ================= */
+let lastActivity = Date.now();
+let idleActive = false;
+['mousemove','keydown','click','touchstart'].forEach(evt=>{
+  window.addEventListener(evt, ()=>{ lastActivity = Date.now(); });
+});
+setInterval(()=>{
+  if(!idleActive) return;
+  if(Date.now()-lastActivity > 20000){
+    bubble.textContent = "سيدو؟ ما نمت وراك؟";
+    bubble.classList.add('show');
+    setTimeout(()=>bubble.classList.remove('show'), 3600);
+    lastActivity = Date.now();
+  }
+}, 4000);
+
+/* ================= easter eggs: keyboard ================= */
+let keyBuffer = '';
+const hiddenNote = $('#hidden-note');
+function flashHiddenNote(text, duration){
+  hiddenNote.textContent = text;
+  hiddenNote.classList.add('show');
+  setTimeout(()=>hiddenNote.classList.remove('show'), duration||2600);
+}
+window.addEventListener('keydown', (e)=>{
+  if(e.key && e.key.length===1){
+    keyBuffer += e.key.toLowerCase();
+    if(keyBuffer.length>20) keyBuffer = keyBuffer.slice(-20);
+    if(keyBuffer.includes('sido')){
+      flashHiddenNote("لقيت السر الأول. اسمك يفتح أشياء جميلة هنا.");
+      burstConfetti(window.innerWidth/2, window.innerHeight/3, 40);
+      keyBuffer='';
+    }
+    if(keyBuffer.includes('bac')){
+      flashHiddenNote("BAC! يستاهل احتفال صغير قبل الأوان.");
+      for(let i=0;i<3;i++){
+        setTimeout(()=>fireworkBurst(rand(80,window.innerWidth-80), rand(80,window.innerHeight/2)), i*250);
+      }
+      keyBuffer='';
+    }
+  }
+});
+
+/* logo click egg */
+let logoClicks = 0;
+$('#logo-badge').addEventListener('click', ()=>{
+  logoClicks++;
+  if(logoClicks>=5){
+    flashHiddenNote("سرك الصغير: هذا الموقع صُمم بكل حب عشان نفرحك يا سيدو.", 3200);
+    burstConfetti(window.innerWidth/2, 120, 30);
+    logoClicks = 0;
+  }
+});
+
+/* rapid-click detection on the main continue button (attached later dynamically) */
+let clickTimestamps = [];
+function registerRapidClick(){
+  const now = Date.now();
+  clickTimestamps.push(now);
+  clickTimestamps = clickTimestamps.filter(t=> now-t < 2000);
+  if(clickTimestamps.length > 5){
+    bubble.textContent = "لا تضغط كل شيء.";
+    bubble.classList.add('show');
+    setTimeout(()=>bubble.classList.remove('show'), 3000);
+    clickTimestamps = [];
+    return true;
+  }
+  return false;
+}
+
+/* screen shake + black flash helpers */
+function shakeAppOnce(){
+  document.getElementById('app').classList.add('shaking');
+  setTimeout(()=>document.getElementById('app').classList.remove('shaking'), 420);
+}
+function blackFlash(duration){
+  const el = $('#black-flash');
+  el.classList.add('on');
+  setTimeout(()=>el.classList.remove('on'), duration||900);
+}
+
+/* ================= SPLASH SEQUENCE ================= */
+function runSplash(){
+  const line = $('#splash-line');
+  const sub = $('#splash-sub');
+  const bar = $('#splash-bar');
+  setTimeout(()=>{
+    line.textContent = "مرحبًا سيدو.";
+  }, 100);
+  setTimeout(()=>{
+    sub.textContent = "جارٍ الاتصال بخوادم البكالوريا...";
+  }, 1400);
+  setTimeout(()=>{
+    let p = 0;
+    const iv = setInterval(()=>{
+      p += rand(4,9);
+      if(p>=100){ p=100; clearInterval(iv); }
+      bar.style.width = p+'%';
+      if(p>=100){
+        setTimeout(()=>{
+          idleActive = true;
+          startCommentTicker();
+          showScreen('checks');
+          runChecks();
+        }, 500);
+      }
+    }, 160);
+  }, 2200);
+}
+
+/* ================= CHECKS SEQUENCE ================= */
+const checklist = [
+  "جاري فحص سيدو...",
+  "البحث عن خلايا المخ...",
+  "عدّ كمية التوتر...",
+  "البحث عن الصبر...",
+  "تحليل عدد مرات فتح موقع النتائج...",
+  "قياس سرعة نبضات القلب يوم النتائج...",
+  "تحليل مستوى الفضول...",
+  "البحث عن الواجبات المؤجلة...",
+  "فحص عدد ساعات النوم أثناء المراجعة...",
+  "البحث عن سبب نجاح سيدو...",
+  "التحقق أن سيدو ليس روبوتًا...",
+  "إرسال البيانات إلى لجنة التحليل...",
+  "مراجعة التقرير النهائي...",
+  "إعادة الفحص للتأكد...",
+  "مراجعة إضافية...",
+  "التحقق الأخير...",
+  "التحقق الأخير جدًا...",
+  "آخر تحقق (أكيد)..."
+];
+const flavorPool = [
+  "لحظة...",
+  "لا تغلق الصفحة.",
+  "يبدو أن هناك مشكلة.",
+  "النتائج غير منطقية.",
+  "الخادم مستغرب.",
+  "ما زلنا نراجع.",
+  "لا تتحرك.",
+  "أعدنا الفحص.",
+  "جاري إعادة الحساب.",
+  "حدث خطأ... ربما.",
+  "هممم...",
+  "يبدو أن سيدو ضغط على كل الأزرار."
+];
+
+let checkIndex = 0;
+let checksBusy = false;
+
+function updateChecksUI(){
+  const pct = Math.round((checkIndex/checklist.length)*100);
+  $('#checks-progress').style.width = pct+'%';
+  $('#checks-pct').textContent = pct+'%';
+  $('#check-label').textContent = checklist[checkIndex] || checklist[checklist.length-1];
+  $('#flavor-line').textContent = pick(flavorPool);
+}
+
+function rebuildContinueButton(){
+  const row = $('#checks-btn-row');
+  row.innerHTML = '<button class="btn" id="continue-btn">متابعة</button>';
+  attachContinueHandler();
+}
+
+function attachContinueHandler(){
+  const btn = $('#continue-btn');
+  btn.addEventListener('click', onContinueClick);
+}
+
+function onContinueClick(){
+  if(checksBusy) return;
+  if(registerRapidClick()) return;
+  checksBusy = true;
+  const idx = checkIndex;
+  const special = prankForIndex(idx);
+  if(special){
+    special(()=>{ advanceCheck(); });
+  } else {
+    setTimeout(()=>{ advanceCheck(); }, 250);
+  }
+}
+
+function advanceCheck(){
+  checkIndex++;
+  checksBusy = false;
+  if(checkIndex >= checklist.length){
+    updateChecksUI();
+    $('#checks-progress').style.width='100%';
+    $('#checks-pct').textContent='100%';
+    $('#check-label').textContent = "انتهى كل شيء. تقريبًا.";
+    blackFlash(700);
+    setTimeout(()=>{
+      stopCommentTicker(); idleActive=false;
+      burstConfetti(window.innerWidth/2, 150, 26);
+      showScreen('tests');
+      buildTestsScreen();
+    }, 750);
+    return;
+  }
+  updateChecksUI();
+  rebuildContinueButton();
+}
+
+/* prank set-pieces mapped by check index */
+function prankForIndex(idx){
+  const map = {
+    2: prankEvasiveButton,
+    4: prankRenamingButton,
+    6: prankFakeError,
+    8: prankFakeDeletion,
+    9: prankProgressRollback,
+    11: prankCountdownRestart,
+    12: prankDisconnect,
+    13: prankAreYouSureChain,
+    15: prankDontPress,
+    16: prankFakeUpdate
+  };
+  return map[idx];
+}
+
+function prankEvasiveButton(done){
+  const btn = $('#continue-btn');
+  const row = $('#checks-btn-row');
+  row.style.position='relative'; row.style.minHeight='120px';
+  let escapes = 0;
+  const maxEscapes = 3;
+  btn.textContent = "متابعة";
+  function evade(){
+    escapes++;
+    const rowRect = row.getBoundingClientRect();
+    const maxX = Math.max(0, rowRect.width - 130);
+    const maxY = 70;
+    btn.style.position='absolute';
+    btn.style.left = rand(0,maxX)+'px';
+    btn.style.top = rand(0,maxY)+'px';
+    if(escapes>=maxEscapes){
+      btn.removeEventListener('mouseenter', evade);
+      $('#flavor-line').textContent = "طيب طيب، وقف الهروب.";
+      btn.onclick = ()=>{ done(); };
+    }
+  }
+  btn.addEventListener('mouseenter', evade);
+  $('#flavor-line').textContent = "الزر متوتر شوي...";
+  btn.onclick = function(){
+    if(escapes < maxEscapes){ evade(); return; }
+    done();
+  };
+}
+
+function prankRenamingButton(done){
+  const btn = $('#continue-btn');
+  const labels = ["متابعة","لا؟","إيه؟","متابعة؟؟","اضغطني","حقًا؟","استمر","تأكيد؟"];
+  let i=0;
+  const iv = setInterval(()=>{
+    i++; btn.textContent = pick(labels);
+    if(i>7){ clearInterval(iv); btn.textContent="متابعة"; }
+  }, 260);
+  btn.onclick = ()=>{ clearInterval(iv); done(); };
+}
+
+function prankFakeError(done){
+  openModal("حدث خطأ.", "حدثت مشكلة غير متوقعة أثناء معالجة نتيجة سيدو. لا داعي للقلق، غالبًا.", [
+    { label:"حسنًا", action:()=>{ closeModal(); done(); } }
+  ]);
+}
+
+function prankFakeDeletion(done){
+  openModal("تم حذف نتيجة البكالوريا.", "نعم، قرأتها صح.", [
+    { label:"ماذا؟!", style:"warn", action:()=>{
+        modalTitle.textContent = "مزحة، اطمئن.";
+        modalBody.textContent = "النتيجة ما زالت موجودة وبخير. كنا نمزح فقط.";
+        modalActions.innerHTML='';
+        const b = document.createElement('button');
+        b.className='btn'; b.textContent='الحمد لله'; 
+        b.onclick=()=>{ closeModal(); done(); };
+        modalActions.appendChild(b);
+      }
+    }
+  ]);
+}
+
+function prankProgressRollback(done){
+  $('#checks-progress').style.width='99%';
+  $('#checks-pct').textContent='99%';
+  $('#check-label').textContent="اقتربنا... تقريبًا انتهينا...";
+  setTimeout(()=>{
+    $('#checks-progress').style.width='15%';
+    $('#checks-pct').textContent='15%';
+    $('#flavor-line').textContent = "جاري إعادة الحساب.";
+    shakeAppOnce();
+    setTimeout(()=>{ done(); }, 900);
+  }, 1100);
+}
+
+function prankCountdownRestart(done){
+  const label = $('#check-label');
+  let n = 5;
+  let restarted = false;
+  label.textContent = "التحقق خلال " + n + "...";
+  const iv = setInterval(()=>{
+    n--;
+    if(n < 0){
+      if(!restarted){
+        restarted = true; n = 5;
+        label.textContent = "التحقق خلال " + n + "...";
+        $('#flavor-line').textContent = "؟!";
+        return;
+      } else {
+        clearInterval(iv);
+        done();
+        return;
+      }
+    }
+    label.textContent = "التحقق خلال " + n + "...";
+  }, 550);
+}
+
+function prankDisconnect(done){
+  const label = $('#check-label');
+  label.textContent = "انقطع الاتصال بالخادم.";
+  $('#flavor-line').textContent = "يرجى الانتظار.";
+  setTimeout(()=>{
+    label.textContent = "إعادة الاتصال...";
+    setTimeout(()=>{ done(); }, 1200);
+  }, 1300);
+}
+
+function prankAreYouSureChain(done){
+  const steps = ["هل أنت متأكد؟","متأكد جدًا؟","أكيد؟","آخر فرصة."];
+  let i=0;
+  function next(){
+    if(i>=steps.length){ closeModal(); done(); return; }
+    openModal(steps[i], "سيدو، هذا سؤال جاد جدًا.", [
+      { label:"نعم", action:()=>{ i++; next(); } }
+    ]);
+  }
+  next();
+}
+
+function prankDontPress(done){
+  const row = $('#checks-btn-row');
+  const extra = document.createElement('button');
+  extra.className='btn warn'; extra.textContent = "لا تضغط";
+  extra.id = 'dont-press';
+  row.appendChild(extra);
+  let triggered = false;
+  extra.addEventListener('click', ()=>{
+    if(triggered) return; triggered = true;
+    shakeAppOnce();
+    openModal("يوجد تحديث جديد لبيانات البكالوريا...", "جاري تنزيل التحديث، لا تغلق الصفحة.", []);
+    let dots = 0;
+    const iv = setInterval(()=>{
+      dots = (dots+1)%4;
+      modalBody.textContent = "جاري تنزيل التحديث" + ".".repeat(dots);
+    }, 300);
+    setTimeout(()=>{
+      clearInterval(iv);
+      closeModal();
+      blackFlash(500);
+      extra.remove();
+    }, 1800);
+  });
+  $('#continue-btn').onclick = ()=>{ done(); };
+}
+
+function prankFakeUpdate(done){
+  openModal("تحديث بيانات النظام", "جارٍ تحميل بيانات إضافية عن سيدو...", []);
+  setTimeout(()=>{ closeModal(); done(); }, 1600);
+}
+
+function runChecks(){
+  checkIndex = 0;
+  checksBusy = false;
+  updateChecksUI();
+  rebuildContinueButton();
+}
+
+/* ================= TESTS SCREEN ================= */
+const testsData = [
+  { name:"فحص الذكاء", result:"خارج حدود القياس." },
+  { name:"فحص الحظ", result:"مرتفع بشكل يثير الشك." },
+  { name:"فحص الصبر", result:"يحتاج تحديث." },
+  { name:"فحص الكسل", result:"مستقر عند مستويات تاريخية." },
+  { name:"فحص التركيز", result:"يختفي بعد الساعة العاشرة مساءً." },
+  { name:"فحص الثقة بالنفس", result:"ترتفع وتنخفض حسب سرعة الإنترنت." },
+  { name:"فحص النوم", result:"مفقود." },
+  { name:"فحص الفضول", result:"خطير جدًا." }
+];
+let testsCompleted = 0;
+
+function buildTestsScreen(){
+  const grid = $('#tests-grid');
+  grid.innerHTML = '';
+  testsCompleted = 0;
+  $('#tests-continue').disabled = true;
+  testsData.forEach((t, idx)=>{
+    const card = document.createElement('div');
+    card.className='test-card';
+    card.innerHTML = `
+      <div class="test-name">${t.name}</div>
+      <div class="test-result" id="test-result-${idx}"></div>
+      <button class="test-btn" id="test-btn-${idx}">ابدأ الفحص</button>
+      <div class="spinner" id="test-spinner-${idx}"></div>
+    `;
+    grid.appendChild(card);
+    $('#test-btn-'+idx).addEventListener('click', ()=>{
+      const b = $('#test-btn-'+idx);
+      const sp = $('#test-spinner-'+idx);
+      b.disabled = true; sp.classList.add('show');
+      setTimeout(()=>{
+        sp.classList.remove('show');
+        $('#test-result-'+idx).textContent = t.result;
+        testsCompleted++;
+        if(testsCompleted >= testsData.length){
+          $('#tests-continue').disabled = false;
+        }
+      }, rand(700,1300));
+    });
+  });
+}
+$('#tests-continue').addEventListener('click', ()=>{
+  stopCommentTicker();
+  showScreen('certificate');
+  runCertificate();
+});
+
+/* ================= CERTIFICATE SEQUENCE ================= */
+function runCertificate(){
+  setTimeout(()=>{
+    const eyebrow = $('#cert-eyebrow');
+    const title = $('#cert-title');
+    const body = $('#cert-body');
+    const stamp = $('#cert-stamp');
+    body.style.opacity = 0;
+    setTimeout(()=>{
+      eyebrow.textContent = "شهادة تهنئة";
+      title.textContent = "شهادة تهنئة";
+      body.innerHTML = `
+        <p>تقديرًا لاجتيازه امتحان البكالوريا الجزائرية بنجاح، وبعد كل الجهد والتعب والسهر الذي بذله.</p>
+        <p>نفخر بك، ونتمنى لك مستقبلًا مليئًا بالنجاحات، وأن يكون هذا النجاح مجرد بداية لإنجازات أكبر.</p>
+      `;
+      stamp.classList.add('gold');
+      stamp.innerHTML = "معتمد<br>من لجنة<br>أصحاب سيدو";
+      body.style.opacity = 1;
+      burstConfetti(window.innerWidth/2, 200, 30);
+    }, 380);
+    setTimeout(()=>{
+      showScreen('finale');
+      runFinale();
+    }, 4200);
+  }, 900);
+}
+
+/* ================= FINALE SEQUENCE ================= */
+function spawnBalloons(count){
+  const colors = ['linear-gradient(160deg,#b7a1ff,#8ecfff)','linear-gradient(160deg,#ffd15c,#ffe6a3)','linear-gradient(160deg,#ffc2d1,#ffe6ef)','linear-gradient(160deg,#8ecfff,#dff1ff)'];
+  for(let i=0;i<count;i++){
+    setTimeout(()=>{
+      const b = document.createElement('div');
+      b.className='balloon';
+      b.style.background = pick(colors);
+      b.style.left = rand(4,90)+'%';
+      const dur = rand(7,12);
+      b.style.transition = `transform ${dur}s linear, opacity 1s ease ${dur-1}s`;
+      document.body.appendChild(b);
+      requestAnimationFrame(()=>{
+        b.style.transform = `translateY(-${window.innerHeight+220}px) translateX(${rand(-40,40)}px)`;
+      });
+      setTimeout(()=>{ b.style.opacity='0'; }, (dur-1)*1000);
+      setTimeout(()=>{ b.remove(); }, dur*1000+300);
+    }, i*300);
+  }
+}
+
+let fireworksInterval = null;
+function runFinale(){
+  spawnBalloons(9);
+  fireworksInterval = setInterval(()=>{
+    fireworkBurst(rand(80,window.innerWidth-80), rand(80,window.innerHeight*0.55));
+  }, 700);
+  setTimeout(()=>fireworkBurst(window.innerWidth/2, window.innerHeight/3), 200);
+
+  setTimeout(()=>$('#finale-1').classList.add('show'), 500);
+  setTimeout(()=>$('#finale-2').classList.add('show'), 2300);
+  setTimeout(()=>{
+    $('#finale-3').classList.add('show');
+    $('#finale-sub').classList.add('show');
+  }, 4100);
+
+  setTimeout(()=>{
+    if(fireworksInterval){ clearInterval(fireworksInterval); }
+    fireworksInterval = setInterval(()=>{
+      fireworkBurst(rand(80,window.innerWidth-80), rand(80,window.innerHeight*0.55));
+    }, 2600);
+  }, 9000);
+}
+
+/* ================= boot ================= */
+runSplash();
+
+})();
+</script>
+</body>
+</html>
